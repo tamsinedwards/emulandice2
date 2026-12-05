@@ -915,7 +915,7 @@ if (i_s == "GLA") {
   if (length(model_list) > 1) ice_factor_list <- c(ice_factor_list, "model")
 
   # Drop initial NA if added any
-  if ( length(ice_factor_list > 1) ) ice_factor_list <- ice_factor_list[-1]
+  if ( length(ice_factor_list) > 1 ) ice_factor_list <- ice_factor_list[-1]
 
   #  if (length(model_list) > 1) { ice_factor_list <- "model"
   #  } else ice_factor_list <- NA
