@@ -91,7 +91,7 @@ write_outputs <- function(write_csv) {
   if (i_s %in% c("GIS", "AIS") && do_regions ) regions_write <- c(regions_write, region_names)
 
   # VARIABLE TO WRITE: transpose posterior projections and convert cm to mm for FACTS
-  var_to_write <- as.matrix( 10.0* t( proj_post[[scen]] ) )
+  var_to_write <- round( as.matrix( 10.0 * t( proj_post[[scen]] ) ) )
 
   for ( rr in regions_write ) {
 
