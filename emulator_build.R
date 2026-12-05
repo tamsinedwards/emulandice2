@@ -947,8 +947,12 @@ if (include_factors) {
 
 if (emulator_type == "statGP") {
 
-  # Could set to FALSE if want to check for inert inputs
-  lower_bound <- TRUE # RobustGaSP default = TRUE
+  # RobustGaSP default = TRUE
+  # Set to FALSE because noisy dataset leads to arbitrary bound
+  # (because it is calculated with zero nugget: matrix is singular),
+  # so 2nd start often fails i.e. no search for better optima than the first found
+  # (also checks for inert inputs)
+  lower_bound <- FALSE
   alpha = NA
 
   # Matern
