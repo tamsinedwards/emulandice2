@@ -584,8 +584,10 @@ cat("\nEMULATOR INPUTS:\n", file = logfile_build, append = TRUE)
 # // Temps ------------------------------------------------------------
 
 # Choose GSAT method (only mean periods implemented)
+# Use GSAT mean periods or SVD
 temp_input <- config::get("temp_input", file = config_file)
 if (is.null(temp_input)) temp_input <- "mean"
+stopifnot(temp_input %in% c("mean", "svd"))
 
 # These are only used for means, not SVD
 temp_type <- "baseline"
@@ -679,7 +681,39 @@ if (temp_input == "mean") {
   # List of GSAT labels
   temps_list_names <- paste0("GSAT_", temps_list)
 
+} else { # # temp_input == SVD
 
+  # Calculate SVD of FaIR GSAT trajectories (CMIP6 and CMIP7)
+
+  # Get baseline for SVD; require at least 10 years
+  tb <- config::get("temp_baseline", file = config_file)
+  stopifnot(length(tb) == 2L, tb[2] - tb[1] >= 10)
+
+  # Calculate SVD basis of FaIR median projections for 13 CMIP6+7 scenarios
+  # TODO: could make number of PCs an option in YAML
+  # and pass as arg to gsat_svd_basis
+  gsat_svd <- emulandice2:::gsat_svd_basis(r = 4, align_start = tb[1],
+                                           align_end = tb[2], final_year = final_year)
+
+  stopifnot(ncol(gsat_svd$U) >= 3L, # Default = 3 PCs
+            min(gsat_svd$align_years) == tb[1],
+            max(gsat_svd$align_years) == tb[2],
+            gsat_svd$years[1] == tb[1],
+            max(gsat_svd$years) == final_year)
+
+  temps_baseline_start <- min(gsat_svd$align_years)
+  temps_baseline_end <- max(gsat_svd$align_years)
+  temps_list <- seq_len(ncol(gsat_svd$U))
+  temps_list_names <- paste0("GSAT_PC", temps_list)
+
+  cat("GSAT input: SVD of FaIR medians\n", file = logfile_build, append = TRUE)
+  cat(paste("GSAT baseline:", temps_baseline_start, "-", temps_baseline_end, "\n"),
+      file = logfile_build, append = TRUE)
+  cat(paste("GSAT components:", paste(temps_list_names, collapse = " "), "\n"),
+      file = logfile_build, append = TRUE)
+  cat(paste("GSAT SVD years:", min(gsat_svd$years), "to",
+            max(gsat_svd$years), "\n"),
+      file = logfile_build, append = TRUE)
 
 }
 
@@ -1258,30 +1292,52 @@ if (deliverable_test) {
 
 # Match climate ---------------------------------------------------------------
 
-# Get corresponding climate change(s) (match by GCM + scenario)
-# This is currently nrows(ice_data) x {scenario, GCM, temps}
-temps <- emulandice2::match_gcms(ice_data, temps_data, mean_impute = impute_gcms)
+# Get corresponding climate simulations (match by GCM + scenario)
 
-
-## get fixed ---------------------------------------------------------------
-
-# For GIS post-2100, get fixed climate forcing change(s)
-# and overwrite into rows of temps with fixed_date = 2100
+# Greenland: identify rows of fixed-2100 simulations in ice_data
 if (i_s == "GIS" && final_year > 2100) {
-
-  # Index of simulations forced with fixed climate from 2100 (column flag in dataset)
   fixed_ind <- ice_data$fixed_date == 2100 & !is.na(ice_data$fixed_date)
+} else {
+  fixed_ind <- rep(FALSE, nrow(ice_data))
+}
 
-  cat("\nNow try matching again after reconstructing fixed post-2100 forcings in dataset\n",
+# Get indices for fixed-2100 and other (i.e. true SSP/RCP) simulations
+native_ind <- which(!fixed_ind)
+fixed_rows <- which(fixed_ind)
+
+temps_native <- NULL
+temps_fixed <- NULL
+
+# Match ice simulations with GCMs and retrieve temp data for each
+# Native simulations (vast majority)
+# Option: impute missing later timeslices with ensemble mean of scenario
+if (length(native_ind)) {
+  temps_native <- emulandice2::match_gcms( ice_data[native_ind, , drop = FALSE],
+                                           temps_data, mean_impute = impute_gcms )
+}
+
+# Fixed-2100 simulations (Greenland only)
+# Note no need to impute: already reconstructed by repeating late 21st century
+if (length(fixed_rows)) {
+  cat("\nMatching reconstructed fixed post-2100 forcings\n",
       file = logfile_build, append = TRUE)
+  temps_fixed <- emulandice2::match_gcms( ice_data[fixed_rows, , drop = FALSE],
+                                          temps_data_fixed )
+}
 
-  # Summary means
-  temps_fixed <- emulandice2::match_gcms(ice_data, temps_data_fixed)
-  temps[ fixed_ind, ] <- temps_fixed[ fixed_ind, ]
+if (is.null(temps_native)) {
+  temps <- temps_fixed
+} else if (is.null(temps_fixed)) {
+  temps <- temps_native
+} else {
+  temps <- rbind(temps_native, temps_fixed)
+  temps <- temps[order(c(native_ind, fixed_rows)), , drop = FALSE]
+  rownames(temps) <- NULL
+}
 
-  cat("Fixed forcings: wrote GSAT fixed climate post-2100 for", sum(fixed_ind), "sims\n",
-      file = logfile_build, append = TRUE)
-
+if (length(fixed_rows)) {
+  cat("Fixed forcings: wrote GSAT fixed climate post-2100 for",
+      length(fixed_rows), "sims\n", file = logfile_build, append = TRUE)
 }
 
 ## get spliced ---------------------------------------------------------------
@@ -1518,13 +1574,30 @@ ice_design <- as.matrix( data.frame(temps, ice_data[ ice_cont_list ]) )
 # Add climate col names
 colnames(ice_design)[ 1:length(temps_list) ] <- temps_list_names
 
-# Create axis label for plots
-GSAT_lab <- list()
-for (tt in 1:length(temps_list_names)) {
-  GSAT_lab[[temps_list_names[tt]]] <- paste0('Global mean temperature ',
-                                             temps_list[tt]-N_temp_yrs+1,'-',temps_list[tt],
-                                             ' rel. to ',temps_baseline_start,'-',temps_baseline_end,' (degC)')
+# Check the GSAT SVD columns
+if (temp_input == "svd") {
+  stopifnot( colnames(ice_design)[seq_along(temps_list_names)] == temps_list_names,
+             ncol(as.matrix(temps)) == length(temps_list_names))
 }
+
+# Create axis labels for plots
+GSAT_lab <- list()
+if (temp_input == "mean") {
+  for (tt in seq_along(temps_list_names)) {
+    GSAT_lab[[temps_list_names[tt]]] <- paste0("Global mean temperature ",
+                                               temps_list[tt] - N_temp_yrs + 1, "-", temps_list[tt],
+                                               " rel. to ", temps_baseline_start, "-", temps_baseline_end, " (degC)")
+  }
+} else { # SVD
+  for (tt in seq_along(temps_list_names)) {
+    GSAT_lab[[temps_list_names[tt]]] <- paste0("Global mean temperature rel. to ",
+                                               temps_baseline_start, "-", temps_baseline_end,
+                                               " PC", temps_list[tt], "score")
+  }
+
+}
+
+
 
 # Factor processing: ---------------------------------------------------------------
 #' ## Merging of similar small factor levels
@@ -2166,6 +2239,8 @@ if (temp_input == "mean" && temp_type == "relative" && length(temps_list) > 1) {
 
 }
 
+
+
 #' ## Scale inputs for emulator
 # Scale inputs ---------------------------------------------------------------
 # Scale FULL dataset (not just Xtrain, which for TVT are rows selected for training)
@@ -2336,7 +2411,6 @@ cat("______________________________________\n", file = emu_log_file, append = TR
 #' # Predict for SA designs
 # Design: main effects ---------------------------------------------------------
 
-if (temp_input == "mean") {
 
 
 #' ## Main effects
@@ -2419,37 +2493,34 @@ for (scen in scenario_list) {
   projections[[scen]] <- emulandice2::emulator_uncertainty(myem[[scen]])
 }
 
-} # if temp_input == mean
 
 
 # Plot: SA -----------------------------------------------------
 
-if (temp_input == "mean") {
+# Plot sensitivity analysis
+if (plot_level > 0) {
 
-  # Plot sensitivity analysis
-  if (plot_level > 0) {
+  pdf( file = paste0( plotdir, out_name, "_MEFF.pdf"),
+       width = 9, height = 5)
+  emulandice2::plot_MEFF()
+  dev.off()
 
-    pdf( file = paste0( plotdir, out_name, "_MEFF.pdf"),
+  # SA uniform design: mean +/- 2 s.d.
+  pdf( file = paste0( plotdir, out_name, "_SA_unif_mean.pdf"),
+       width = 9, height = 5)
+  emulandice2::plot_scatter("prior", "unif_temps", plot_level)
+  dev.off()
+
+  # SA uniform design: sample
+  if (plot_level >= 3) {
+    pdf( file = paste0( plotdir, out_name, "_SA_unif_final.pdf"),
          width = 9, height = 5)
-    emulandice2::plot_MEFF()
+    emulandice2::plot_scatter("posterior", "unif_temps", plot_level)
     dev.off()
-
-    # SA uniform design: mean +/- 2 s.d.
-    pdf( file = paste0( plotdir, out_name, "_SA_unif_mean.pdf"),
-         width = 9, height = 5)
-    emulandice2::plot_scatter("prior", "unif_temps", plot_level)
-    dev.off()
-
-    # SA uniform design: sample
-    if (plot_level >= 3) {
-      pdf( file = paste0( plotdir, out_name, "_SA_unif_final.pdf"),
-           width = 9, height = 5)
-      emulandice2::plot_scatter("posterior", "unif_temps", plot_level)
-      dev.off()
-    }
-
   }
+
 }
+
 
 # ________________----
 # VALIDATE ---------------------------------------------------------------------
@@ -2693,6 +2764,9 @@ if ( i_s == "AIS" && temps_baseline_start < 2015L) {
   if (exists("climate_data_spliced_late")) to_save <- c(to_save, "climate_data_spliced_late")
   if (exists("climate_data_spliced_early")) to_save <- c(to_save, "climate_data_spliced_early")
 }
+
+# GSAT SVD
+if (temp_input == "svd") to_save <- c(to_save, "gsat_svd")
 
 # Glacier region maximum contributions
 # Flag for GlaMBIE or Hugonnet

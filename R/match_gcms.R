@@ -2,7 +2,8 @@
 #'
 #' @description
 #' Look up climate simulation for each ice simulation by SSP and GCM, check
-#' it exists, and calculate climate change for emulator input.
+#' it exists, and retrieve temps for emulator input. Option to impute later
+#' time periods with ensemble mean for scenario.
 #'
 #' @returns `match_gcms()` returns requested temperature change(s) for each
 #' simulation.
