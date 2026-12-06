@@ -5,7 +5,7 @@
 # build emulator: Rscript ...
 # predict: ./emulandice_steer.sh ...
 #
-# ./run_GIS.sh -y final_year [-c config] [-d build_date] [-t build | predict]
+# ./run_GIS.sh -y final_year [-c config] [-d build_date] [-t build | predict] [-n out_name]
 #
 # Must set:
 # -y final_year: 2100, 2150, 2200, 2250 or 2300
@@ -15,6 +15,7 @@
 # -d build_date: YYMMDD -> if not set, uses today's date to write and/or use .RData file
 #    i.e. only specify build_date if running predict on older build files
 # -t type: build/predict -> if not set, runs both build and predict stages
+# -n out_name: -> if set, appends out_name to outdir
 #
 #______________________________________________________
 
@@ -39,14 +40,16 @@ echo
 echo "Running emulandice2 GIS..."
 echo
 
-usage_string="Usage: ./run_GIS.sh -y final_year [-c config] [-d build_date] [-t build | predict]"
+usage_string="Usage: ./run_GIS.sh -y final_year [-c config] [-d build_date] [-t build | predict] [-n out_name]"
 
-while getopts "y:c:d:t:" opt; do
+while getopts "y:c:d:t:n:" opt; do
     case $opt in
         y) final_year=$OPTARG; echo "Year: $final_year" ;;
         c) config=$OPTARG ;;
         d) build_date=$OPTARG ;;
         t) run_type=$OPTARG ;;
+        n) out_name=$OPTARG ;;
+        \?) echo $usage_string; exit 1 ;;
     esac
 done
 
@@ -56,13 +59,13 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
-if [ $# -eq 1 -o $# -eq 3 -o $# -eq 5 -o $# -eq 7 ]; then
+if [ $# -eq 1 -o $# -eq 3 -o $# -eq 5 -o $# -eq 7 -o $# -eq 9 ]; then
     echo "Wrong syntax: expected even number of arguments."
     echo $usage_string
     exit 1
 fi
 
-if [ $# -gt 8 ]; then
+if [ $# -gt 10 ]; then
     echo "Too many arguments."
     echo $usage_string
     exit 1
@@ -92,6 +95,11 @@ echo "Build file:" ./data-raw/"$build_file"
 
 # Dated name for directory
 outdir="$results_dir"/"$now"_GIS_ALL_"$final_year"
+
+# Append name if given
+if [[ -n "$out_name" ]]; then
+  outdir="$outdir"_"$out_name"
+fi
 echo "Output dir:" $outdir
 
 ########################################

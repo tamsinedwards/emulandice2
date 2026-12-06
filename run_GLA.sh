@@ -5,7 +5,7 @@
 # build emulator: Rscript ...
 # predict: ./emulandice_steer.sh ...
 #
-# ./run_GLA.sh -y final_year [-c config] [-d build_date] [-t build | predict]
+# ./run_GLA.sh -y final_year [-c config] [-d build_date] [-t build | predict] [-n out_name]
 #
 # Must set:
 # -y final_year: 2100, 2150 or 2300
@@ -16,11 +16,12 @@
 # -d build_date: YYMMDD -> if not set, uses today's date to write and/or use .RData file
 #    i.e. only specify build_date if running predict on older build files
 # -t type: build/predict -> if not set, runs both build and predict stages
+# -n out_name: -> if set, appends out_name to outdir
 #______________________________________________________
 
 # SSP list if predicting
-# ssp_list="ssp119 ssp126" "ssp245" "ssp370" "ssp534-over" "ssp585"
-ssp_list="ssp126 ssp370 ssp585"
+ssp_list="ssp119 ssp126 ssp245 ssp370 ssp534-over ssp585"
+#ssp_list="ssp126 ssp370 ssp585"
 
 # IPCC AR6: FaIR 2LM for predictions
 gsat_file=twolayer_SSPs.h5
@@ -39,14 +40,16 @@ echo
 echo "Running emulandice2 GLA..."
 echo
 
-usage_string="Usage: ./run_GLA.sh -y final_year [-c config] [-d build_date] [-t build | predict]"
+usage_string="Usage: ./run_GLA.sh -y final_year [-c config] [-d build_date] [-t build | predict] [-n out_name]"
 
-while getopts "y:c:d:t:" opt; do
+while getopts "y:c:d:t:n:" opt; do
     case $opt in
         y) final_year=$OPTARG; echo "Year: $final_year" ;;
         c) config=$OPTARG ;;
         d) build_date=$OPTARG ;;
         t) run_type=$OPTARG ;;
+        n) out_name=$OPTARG ;;
+        \?) echo $usage_string; exit 1 ;;
     esac
 done
 
@@ -56,13 +59,13 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
-if [ $# -eq 1 -o $# -eq 3 -o $# -eq 5 -o $# -eq 7 ]; then
+if [ $# -eq 1 -o $# -eq 3 -o $# -eq 5 -o $# -eq 7 -o $# -eq 9 ]; then
     echo "Wrong syntax: expected even number of arguments."
     echo $usage_string
     exit 1
 fi
 
-if [ $# -gt 8 ]; then
+if [ $# -gt 10 ]; then
     echo "Too many arguments."
     echo $usage_string
     exit 1
@@ -88,6 +91,11 @@ echo "Run type:" $run_type
 
 # Dated name for directory
 outdir="$results_dir"/"$now"_GLA_ALL_"$final_year" # all regions in one directory
+
+# Append name if given
+if [[ -n "$out_name" ]]; then
+  outdir="$outdir"_"$out_name"
+fi
 echo "Output dir:" $outdir
 
 ########################################
@@ -95,10 +103,11 @@ echo "Output dir:" $outdir
 ########################################
 
 # Run all regions:
-# for region in $(seq -f "%02g" 1 19)
+for region in $(seq -f "%02g" 1 19)
 
-# Run selected regions (must zero-pad to 2 digits, e.g. 01):
-my_list=(01) #03 19)
+# Or replace with list of selected regions (must zero-pad to 2 digits, e.g. 01):
+# my_list=(01 03 19)
+
 for region in "${my_list[@]}"
   do
 
