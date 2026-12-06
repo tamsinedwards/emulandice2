@@ -671,7 +671,7 @@ if (temp_input == "mean") {
   cat(paste("GSAT period:", N_temp_yrs, "years\n"), file = logfile_build, append = TRUE)
   cat(paste("\nDrop GSAT timeslices:", do_drop_temps, "\n"), file = logfile_build, append = TRUE)
   if (do_drop_temps) {
-    if (drop_temps_method == "pcd") cat("- using Pivoted Cholesky Decomposition", file = logfile_build, append = TRUE)
+    if (drop_temps_method == "pcd") cat("- using Pivoted Cholesky Decomposition\n", file = logfile_build, append = TRUE)
     if (drop_temps_method == "corr") cat(sprintf("- using correlation threshold (Kendall's tau) = %.2f\n", cor_thresh), file = logfile_build, append = TRUE)
   }
 
