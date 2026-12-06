@@ -75,17 +75,19 @@ plot_designs <- function(data_type, plot_level = 0) {
         }
       } # AIS
 
+      gsat_years <- as.integer(sub("^y", "", colnames(to_plot)))
+      plot(gsat_years, to_plot[1, ], type = "n",
+           ylim = range(to_plot, na.rm = TRUE),
+           xlim = range(gsat_years), xaxs = "i",
+           xlab = "Year",
+           ylab = paste("Global mean temperature relative to", zero_year, "(degC)"))
 
-      plot(first_year:final_year, to_plot[1,], type = "n",
-           ylim = range( to_plot, na.rm = TRUE ),
-           xlim = c(first_year, final_year), xaxs = "i",
-           xlab = "Year", ylab = paste("Global mean temperature relative to",zero_year,"(degC)"))
       abline(h=0, lwd=0.5)
       for( ss in seq_len(nrow(to_plot))) {
         col <- AR6_rgb[[ to_plot_scen[ ss ]  ]]
         if (is.null(col)) col <- AR6_rgb_med[[ strsplit(to_plot_scen[ ss ], " ")[[1]][1]  ]]
         if (is.null(col)) col <- "grey"
-        lines( first_year:final_year, to_plot[ss, ], col = col, lwd = 1.2)
+        lines(gsat_years, to_plot[ss, ], col = col, lwd = 1.2)
       }
       yleg <- 0.95
 
