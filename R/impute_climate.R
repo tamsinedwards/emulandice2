@@ -145,6 +145,9 @@ impute_climate <- function(climate_dataset, construct_fixed = FALSE, construct_s
   }
 
   # Only need scenario, GCM, and date range of simulations
-  return( climate_dataset[, c("scenario", "GCM", paste0("y", first_year:final_year)) ] )
+  # temps_baseline_start is start of GSAT baseline period
+  keep_cols <- c("scenario", "GCM", paste0("y", temps_baseline_start:final_year))
+  stopifnot(all(keep_cols %in% names(climate_dataset)))
+  return(climate_dataset[, keep_cols])
 
 }
