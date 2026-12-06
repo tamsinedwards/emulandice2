@@ -347,7 +347,7 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
     for (scen in fixed_temp_list) {
 
       design_prior_gsat <- matrix(nrow = N_samp, ncol = length(temps_list))
-      colnames(design_prior_gsat) <- paste("GSAT_",temps_list)
+      colnames(design_prior_gsat) <- temps_list_names
 
       # GET MIN AND MAX OF SIMULATED CLIMATES
       for ( cc in 1:length(temps_list)) {
