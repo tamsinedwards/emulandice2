@@ -7,5 +7,5 @@
 out/*.*
 data-raw/*.RData
 .cursor
-.Cursor_sandpit
+Cursor_sandpit
 
