@@ -6,3 +6,6 @@
 .DS_Store
 out/*.*
 data-raw/*.RData
+.cursor
+.Cursor_sandpit
+
