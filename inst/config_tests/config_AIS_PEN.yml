@@ -1,7 +1,8 @@
 default:
   emulator_type: "statGP"
   emulator_covar: "matern_5_2"
-  temp_end_years: [1960, 2020, 2040, 2050, 2300]
+  temp_end_years: [1970, 2010, 2020, 2040, 2270]
+  plot_level: 3
 
 
 
