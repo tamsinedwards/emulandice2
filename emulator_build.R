@@ -2829,7 +2829,7 @@ if (write_sa) {
 
 end_time <- Sys.time()
 
-cat((paste("RUN TIME:", end_time - start_time, "\n"), file = logfile_build, append = TRUE)
+cat(paste("RUN TIME:", end_time - start_time, "\n"), file = logfile_build, append = TRUE)
 
 
 
