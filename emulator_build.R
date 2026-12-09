@@ -16,6 +16,8 @@
 # Set plot_level > 0 to output plot pdf files
 #_______________________________________________________________________________
 
+start_time <- Sys.time()
+
 # SETUP ------------------------------------------------------------------------
 #' # SETUP
 
@@ -670,7 +672,7 @@ if (temp_input == "mean") {
 
   cat(paste("GSAT anomaly type (baseline or relative):", temp_type, "\n"), file = logfile_build, append = TRUE)
   cat(paste("GSAT baseline:", temps_baseline_start, "-", temps_baseline_end, "\n"), file = logfile_build, append = TRUE)
-  cat(paste("Initial GSAT timeslice final year(s):", paste(temps_list, collapse = ","), "\n"), file = logfile_build, append = TRUE)
+  cat(paste("GSAT timeslice final year(s):", paste(temps_list, collapse = ","), "\n"), file = logfile_build, append = TRUE)
   if (max(temps_list) > final_year) {
     cat("GSAT timeslice(s) extend beyond ice model simulation: dropping\n", file = logfile_build, append = TRUE)
     temps_list <- temps_list[ temps_list <= final_year ]
@@ -982,7 +984,8 @@ if (anyNA(ice_factor_list)) {
 }
 
 if (include_factors) {
-  cat(paste("Requested",length(ice_factor_list),"factor inputs:", paste(ice_factor_list, collapse = " "), "\n"), file = logfile_build, append = TRUE)
+  cat(paste("Requested",length(ice_factor_list),"factor inputs:",
+            paste(ice_factor_list, collapse = " "), "\n"), file = logfile_build, append = TRUE)
 }
 
 #' ## Emulator covariance
@@ -2824,7 +2827,9 @@ if (write_sa) {
 
 }
 
+end_time <- Sys.time()
 
+cat((paste("RUN TIME:", end_time - start_time, "\n"), file = logfile_build, append = TRUE)
 
 
 
