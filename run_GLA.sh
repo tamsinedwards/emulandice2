@@ -107,8 +107,7 @@ for region in $(seq -f "%02g" 1 19)
 
 # Or replace with list of selected regions (must zero-pad to 2 digits, e.g. 01):
 # my_list=(01 03 19)
-
-for region in "${my_list[@]}"
+#for region in "${my_list[@]}"
   do
 
   echo
