@@ -376,6 +376,13 @@ if (emulator_type == "deepgp") N_mcmc <- 100L
 
 if (emulator_type == "statGP") {
 
+  # Lower bound constraint for inverse range parameters
+  # RobustGaSP default = TRUE to cap the condition number of the correlation matrix,
+  # though sometimes lower bound value is arbitrary due to noisiness of this dataset
+  # (it is calculated with zero nugget -> matrix singular)
+  # which can make the 2nd optimisation start fail -> risk of local optima
+  lower_bound <- TRUE
+
   # Can choose matern_5_2, matern_3_2,
   # or pow_exp (power-exponential with alpha = 0.1, 1.0, 1.9, 2.0)
   # Could add
@@ -443,6 +450,7 @@ cat(paste("\nDate range of simulations to be used:",
     file = logfile_build, append = TRUE)
 cat(paste("\nEmulator type:", emulator_type), file = logfile_build, append = TRUE)
 cat(paste("\nEmulator covariance:", emulator_covar), file = logfile_build, append = TRUE)
+cat(paste("\nLower bound of inverse range parameters constrained:", lower_bound), file = logfile_build, append = TRUE)
 if (emulator_type == "deepgp") cat(paste("\nN_MCMC:", N_mcmc, "\n"), file = logfile_build, append = TRUE)
 if (emulator_type == "laGP") {
   cat("\nlaGP scaling: ", laGP_scaling, "\n", file = logfile_build, append = TRUE)
@@ -977,16 +985,11 @@ if (include_factors) {
   cat(paste("Requested",length(ice_factor_list),"factor inputs:", paste(ice_factor_list, collapse = " "), "\n"), file = logfile_build, append = TRUE)
 }
 
-#' ## Emulator details
+#' ## Emulator covariance
 
 if (emulator_type == "statGP") {
 
-  # RobustGaSP default = TRUE
-  # Set to FALSE because noisy dataset leads to arbitrary bound
-  # (because it is calculated with zero nugget: matrix is singular),
-  # so 2nd start often fails i.e. no search for better optima than the first found
-  # (also checks for inert inputs)
-  lower_bound <- FALSE
+  # Only used for power-exponential
   alpha = NA
 
   # Matern
