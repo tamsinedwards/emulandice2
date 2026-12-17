@@ -18,8 +18,9 @@ do_loo <- function(designX, responseF, forcingX, N_k = NA) {
   cat("_____________________________________\n",file = logfile_build, append = TRUE)
   cat(paste("do_loo: predict all years\n"), file = logfile_build, append = TRUE)
 
-  # Limit to this number of cores for laptop
-  n_cores <- 32L
+  # Limit to this number of cores
+  #n_cores <- 32L # For CREATE
+  n_cores <- 16L # of 18 cores on Macbook M5 Pro
 
   cat(paste("Number of cores:", n_cores,"\n"), file = logfile_build, append = TRUE)
   options(mc.cores = n_cores)
