@@ -60,6 +60,13 @@ make_emu <- function(designX, responseF, forcingX, r = NULL, thresh = 0.999) {
   U <- decomp$u[, 1L:r, drop=FALSE]
   Vt <- (decomp$d * t(decomp$v))[1L:r, , drop=FALSE]
 
+  # Print variance explained
+  cat("\nVariance explained by each PC:\n", file = emu_log_file, append = TRUE)
+  for ( rr in 1:length(scree)) {
+    cat(paste0("PC ", rr, ": ", 100 * scree[rr], "%\n"), file = emu_log_file, append = TRUE)
+  }
+  cat("\n", file = emu_log_file, append = TRUE)
+
   # Plot SVD
   if (plot_level >= 3) {
     pdf( file = paste0( plotdir, out_name, "_SVD_SLE.pdf"),
