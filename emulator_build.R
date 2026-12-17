@@ -1078,6 +1078,10 @@ if (i_s == "AIS") {
   sle_lim[["2200"]] <- c(-250, 500); sle_inc[["2200"]] <- 10
   sle_lim[["2250"]] <- c(-250, 800); sle_inc[["2250"]] <- 10
   sle_lim[["2300"]] <- c(-300, 1000); sle_inc[["2300"]] <- 20
+  if (reg == "PEN") {
+    sle_lim <- lapply(sle_lim, function(x) x / 4.0)
+    sle_inc <- lapply(sle_inc, function(x) x / 4.0)
+  }
 }
 
 if (i_s == "GIS") {
