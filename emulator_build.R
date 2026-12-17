@@ -964,8 +964,20 @@ if (i_s == "GLA") {
   # Drop initial NA if added any
   if ( length(ice_factor_list) > 1 ) ice_factor_list <- ice_factor_list[-1]
 
-  #  if (length(model_list) > 1) { ice_factor_list <- "model"
-  #  } else ice_factor_list <- NA
+  # Drop list: from inspecting design for weak response and MEFFs for overfitting
+  # Keep two multi-model params and strongest GO and OGGM
+  drop_list <- c( "ratio_ddf_ice_to_snow", "prec_gradient", # GloGEM only
+                  "temp_melt", "temp_bias", "glen_a", # OGGM only
+                  "ice_albedo", "temp_sens", "psi_constant", "trans", "t_phase", "t_tip") # GO only
+
+  if ( length(drop_list) > 1 || (length(drop_list) == 1 && ! is.na(drop_list)) ) {
+    cat("Dropping these inputs:", paste(drop_list, collapse = ", "), "\n",
+        file = logfile_build, append = TRUE)
+    ice_cont_list <- ice_cont_list[ ! ice_cont_list %in% drop_list ]
+    ice_factor_list <- ice_factor_list[ ! ice_factor_list %in% drop_list ]
+  }
+
+
 
 }
 
