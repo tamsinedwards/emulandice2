@@ -851,7 +851,10 @@ if (i_s == "AIS") {
 
   # 2300: terms confounding with models and/or small % of ensemble
   if (final_year > 2200) drop_list <- c("init_atmos", "init_ocean", "GIA", "sliding_law", "shelf_collapse", # factors
-                                        "overturning_PICO" ) # continuous
+                                        "overturning_PICO", #) # continuous
+                                        "PDD_ice", "PDD_snow", "refreeze", "refreeze_frac", # flat MEFFs
+                                        "lapse_rate", # nearly flat MEFF
+                                        "sliding_exponent" )
 
   if (final_year <= 2200) drop_list <- c("init_atmos", "init_ocean", "GIA", "shelf_collapse", "forcing_type") # factors
 
