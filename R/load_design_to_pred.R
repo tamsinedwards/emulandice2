@@ -226,6 +226,11 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
                                   package = "emulandice2", mustWork = TRUE)
       climate_prior <- read.csv(medians_file, check.names = FALSE)
 
+      # Get nominal climate: one FaIR scenario median trajectory (M scenario)
+      # so that MEFFs for non-GSAT inputs are easier to interpret
+      i_nom <- which(climate_prior$expt == "CMIP7" & climate_prior$scenario == "M")
+      stopifnot(length(i_nom) == 1L)
+
       # Keep numeric year columns only
       ycols <- grep("^y[0-9]+$", names(climate_prior), value = TRUE)
       climate_prior <- climate_prior[, ycols, drop = FALSE]
@@ -250,8 +255,8 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
       # Helper function orders GSAT medians by final value for sweeping MEFF
       meff_C <- meff_climate(C_train)
 
-      # Use median as the nominal
-      nom_C <- apply(C_train, 2L, median)
+      # Get time slices for nominal
+      nom_C <- C_train[i_nom, ]
 
       # Nice axis labels for plots: final GSAT timeslice
       xlab_climate <- paste0(temps_list_names[length(temps_list_names)],
