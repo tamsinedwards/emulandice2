@@ -120,53 +120,61 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
     if ( i_s == "GIS" ) {
 
       # Fixed value at minimum resolution
-      prior_range[["resolution"]][2] <- prior_range[["resolution"]][1]
+      if ("resolution" %in% ice_all_list) {
 
-      cat(sprintf("\nUsing resolution range: [%.4f, %4.f] km\n",
-                  min(prior_range[["resolution"]]), max(prior_range[["resolution"]])),
-          file = logfile_design, append = TRUE)
+        prior_range[["resolution"]][2] <- prior_range[["resolution"]][1]
+        cat(sprintf("\nUsing resolution range: [%.4f, %4.f] km\n",
+                    min(prior_range[["resolution"]]), max(prior_range[["resolution"]])),
+            file = logfile_design, append = TRUE)
+
+      }
 
       # Retreat empirical prior
       # 5-95% or 25-75% range of empirical distribution
-      if (final_year > 2100) {
-        retreat_prior <- retreat_prior[ retreat_prior >= -0.37 & retreat_prior <= -0.06 ]
-      } else {
-        retreat_prior <- retreat_prior[ retreat_prior >= -0.9705 & retreat_prior <= 0.0070 ]
+      if ("retreat" %in% ice_all_list) { # should always be
+        if (final_year > 2100) {
+          retreat_prior <- retreat_prior[ retreat_prior >= -0.37 & retreat_prior <= -0.06 ]
+        } else {
+          retreat_prior <- retreat_prior[ retreat_prior >= -0.9705 & retreat_prior <= 0.0070 ]
+        }
+
+        # Get min and max of sample to use for main effects design
+        prior_range[["retreat"]] <- range(retreat_prior)
+
+        cat(sprintf("\nTRUNCATED RETREAT PRIOR: [%.4f, %4.f]\n",
+                    min(retreat_prior),max(retreat_prior)), file = logfile_design, append = TRUE)
       }
-
-      # Get min and max of sample to use for main effects design
-      prior_range[["retreat"]] <- range(retreat_prior)
-
-      cat(sprintf("\nTRUNCATED RETREAT PRIOR: [%.4f, %4.f]\n",
-                  min(retreat_prior),max(retreat_prior)), file = logfile_design, append = TRUE)
     }
 
     # Antarctica heat flux
     if ( i_s == "AIS" ) {
 
       # Maximum = 8km
-      prior_range[["resolution"]][2] <- 8.0
+      if ("resolution" %in% ice_all_list) prior_range[["resolution"]][2] <- 8.0
 
       # Halve the range
-      prior_range[["heat_flux_ISMIP6_nonlocal"]][2] <-  prior_range[["heat_flux_ISMIP6_nonlocal"]][1] +
-        0.5 * (prior_range[["heat_flux_ISMIP6_nonlocal"]][2] - prior_range[["heat_flux_ISMIP6_nonlocal"]][1])
-
-      prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][2] <-  prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][1] +
-        0.5 * (prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][2] - prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][1])
-
+      if ("heat_flux_ISMIP6_nonlocal" %in% ice_all_list) {
+        prior_range[["heat_flux_ISMIP6_nonlocal"]][2] <-  prior_range[["heat_flux_ISMIP6_nonlocal"]][1] +
+          0.5 * (prior_range[["heat_flux_ISMIP6_nonlocal"]][2] - prior_range[["heat_flux_ISMIP6_nonlocal"]][1])
+      }
+      if ("heat_flux_ISMIP6_nonlocal_slope" %in% ice_all_list) {
+        prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][2] <-  prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][1] +
+          0.5 * (prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][2] - prior_range[["heat_flux_ISMIP6_nonlocal_slope"]][1])
+      }
     }
 
     # Glaciers: restrict ranges
     if (i_s == "GLA" && "OGGM" %in% model_list ) {
 
-      # Halve the max
-      prior_range[["prec_corr_factor"]][2] <- prior_range[["prec_corr_factor"]][2] / 2.0
+      # Halve the max; should always be in list
+      if ("resolution" %in% prec_corr_factor) prior_range[["prec_corr_factor"]][2] <- prior_range[["prec_corr_factor"]][2] / 2.0
 
       # Halve the range, centred
-      tb_range <- prior_range[["temp_bias"]][2] - prior_range[["temp_bias"]][1]
-      prior_range[["temp_bias"]][1] <- prior_range[["temp_bias"]][1] + 0.25*tb_range
-      prior_range[["temp_bias"]][2] <- prior_range[["temp_bias"]][2] - 0.25*tb_range
-
+      if ("resolution" %in% temp_bias) {
+        tb_range <- prior_range[["temp_bias"]][2] - prior_range[["temp_bias"]][1]
+        prior_range[["temp_bias"]][1] <- prior_range[["temp_bias"]][1] + 0.25*tb_range
+        prior_range[["temp_bias"]][2] <- prior_range[["temp_bias"]][2] - 0.25*tb_range
+      }
     }
 
     cat("\nFinal input ranges for projection priors:\n",
