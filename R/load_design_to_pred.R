@@ -113,7 +113,8 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
   # Continuous here; factors will be harder
 
   # CUSTOMISE PRIORS FOR PROJECTIONS
-  # N.B. this list doesn't include unif_temps because that design is for SA so should be wide and uniform
+  # N.B. this list doesn't include unif_temps or main_effects,
+  # because these designs are for SA so should be wide and uniform
   if ( design_name %in% c("fixed_temp","AR6_2LM") && prior_choices == "custom" ) {
 
     # Greenland
@@ -299,10 +300,18 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
       # Fill nominal GSATs and dummy variables
       meff_cont <- meff_fill_rows(C, nom_ice, nom_dum)
 
+      # One special case: truncate extreme tails of retreat distribution
+      # (equivalent to using data range; also max range for any projections)
+      if (i_s == "GIS" && pp == "retreat") {
+        prior_range[[pp]] <- c(-0.9705, 0.0070)
+      }
+
       # MEFF: vary continuous input by row with one-at-a-time design
+      # Sample from prior range
       meff_cont[, pp] <- seq(from = as.numeric(prior_range[[pp]][1L]),
-                       to = as.numeric(prior_range[[pp]][2L]),
-                       length.out = N_samp)
+                             to = as.numeric(prior_range[[pp]][2L]),
+                             length.out = N_samp)
+
 
       # Put into main effects design
       design_prior[[pp]] <- meff_cont
