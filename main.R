@@ -177,7 +177,7 @@ q_list <- c( 0.50, 0.05, 0.95, 0.17, 0.83, 0.25, 0.75 )
 # Custom currently restricts ranges of ice sheet resolution, AIS ISMIP6 heat fluxes,
 # and GLA temp_bias and precip_corr_factor
 # Ensemble samples from original ice design, for testing, but using FaIR GSATs
-prior_choices <- "custom"
+prior_choices <- "ensemble"
 stopifnot(prior_choices %in% c("uniform", "custom", "ensemble"))
 cat("Prior choices:", prior_choices,"\n",  file = logfile_results, append = TRUE)
 
@@ -726,6 +726,7 @@ if (write_rdata) {
 
   to_save_results <- c( "ice_data", # sims (format used by emulator, i.e. imputed, and only at years_em)
                         "first_year", "final_year", "scen", # dates + scenario
+                        "design_prior", "design_pred", # Prior and posterior designs (different sizes)
                         "projections", "projections_quant", # prior projections
                         "proj_post", "proj_post_quant", # posterior projections
                         "proj_weights", # weights
