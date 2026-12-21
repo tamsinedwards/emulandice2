@@ -670,7 +670,7 @@ if (temp_input == "mean") {
   # Correlation threshold for GSAT timeslices
   cor_thresh <- 0.7
 
-  cat(paste("GSAT anomaly type (baseline or relative):", temp_type, "\n"), file = logfile_build, append = TRUE)
+  cat(paste("GSAT anomaly type:", temp_type, "\n"), file = logfile_build, append = TRUE)
   cat(paste("GSAT baseline:", temps_baseline_start, "-", temps_baseline_end, "\n"), file = logfile_build, append = TRUE)
   cat(paste("GSAT timeslice final year(s):", paste(temps_list, collapse = ","), "\n"), file = logfile_build, append = TRUE)
   if (max(temps_list) > final_year) {
