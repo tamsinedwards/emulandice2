@@ -28,11 +28,17 @@ plot_MEFF <- function() {
 
     # * GSAT ------------------------------------------------------------
 
+    # Y-scale
+    yscale <- c(min( unlist(myem[["GSAT"]]$mean[, paste0("y", yy)]
+                            - 2.0 * myem[["GSAT"]]$sd[, paste0("y", yy)]) ),
+                max( unlist(myem[["GSAT"]]$mean[, paste0("y", yy)]
+                            + 2.0 * myem[["GSAT"]]$sd[, paste0("y", yy)]) ) )
+
     plot(x, myem[["GSAT"]]$mean[, paste0("y", yy)], type = "l", lwd = 1.2,
          main = paste("Main effect: sea level at", yy, "vs GSAT"),
          xlab = xlab,
          ylab = paste("Sea level contribution at", yy, "(cm SLE)"),
-         ylim = sle_lim[[yy]])
+         ylim = yscale)
 
     abline( h = 0 )
     if (i_s == "GLA") {
@@ -71,12 +77,18 @@ plot_MEFF <- function() {
       col_darker <- rgb(col_rgb[1L], col_rgb[2L], col_rgb[3L], alpha = 0.4 * 255, maxColorValue = 255)
       col_paler <- rgb(col_rgb[1L], col_rgb[2L], col_rgb[3L], alpha = 0.2 * 255, maxColorValue = 255)
 
+      # Y-scale
+      yscale <- c(min( unlist(myem[[pp]]$mean[ , paste0("y", yy) ]
+                              - 2.0 * myem[[pp]]$sd[ , paste0("y", yy) ] ) ),
+                  max( unlist(myem[[pp]]$mean[ , paste0("y", yy) ]
+                              + 2.0 * myem[[pp]]$sd[ , paste0("y", yy) ] ) ) )
+
       plot( design_sa[[pp]][,pp],
             myem[[pp]]$mean[,paste0("y",yy)],
             type = "l", lwd = 1.2,
             main = paste("Main effect: sea level at",yy,"vs", pp),
             ylab = paste("Sea level contribution at",yy,"(cm SLE)"),
-            xlab = pp, ylim = sle_lim[[yy]])
+            xlab = pp, ylim = yscale )
       abline( h = 0 )
       if (i_s == "GLA") {
         abline( h = glacier_cap, col = "darkred", lwd = 0.5, lty = 5)
@@ -126,10 +138,16 @@ plot_MEFF <- function() {
       levs <- attr(design_sa[[pp]], "meff_levels")
       nlev <- length(levs)
 
+      # Y-scale
+      yscale <- c(min( unlist(myem[[pp]]$mean[, paste0("y", yy) ]
+                              - 2.0 * myem[[pp]]$sd[, paste0("y", yy)] ) ),
+                  max( unlist(myem[[pp]]$mean[, paste0("y", yy) ]
+                              + 2.0 * myem[[pp]]$sd[, paste0("y", yy)] ) ) )
+
       plot(1:3, 1:3, type = "n", xaxt = "n",
            main = paste("Main effect: sea level at", yy, "vs", pp),
            ylab = paste("Sea level contribution at", yy, "(cm SLE)"),
-           xlab = pp, xlim = c(0, nlev + 1), ylim = sle_lim[[yy]], xaxs = "i")
+           xlab = pp, xlim = c(0, nlev + 1), ylim = yscale, xaxs = "i")
       axis(side = 1, at = seq_len(nlev), labels = levs, cex.axis = 0.6, las = 3)
       abline(h = 0)
 
