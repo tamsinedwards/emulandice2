@@ -907,6 +907,11 @@ if (i_s == "GIS") {
 
   drop_list <- NA
 
+  # Resolution has small size/effect and is confounded with thermodynamics
+  # RCM adds too large an offset between RACMO and others at low warming,
+  # because no runs to shrink the temp-dependence -> move to nugget instead
+  if (final_year > 2100) drop_list <- c("resolution", "RCM")
+
   # Aliased columns
   if (final_year <= 2100) drop_list <- c("init_yrs", "elev_feedback", "sliding", "RCM_init")
 
