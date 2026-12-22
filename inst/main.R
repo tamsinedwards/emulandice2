@@ -42,6 +42,7 @@ if (length(args) == 0) {
   # CLIMATE DATA FILE: constructed from filename and package data directory
   climate_data_file <- "../gsat/twolayer_SSPs.h5" # assumes running locally if testing
 
+  # Added check for file found
   if (file.exists(climate_data_file)) {
     print(paste("Found climate data file:",climate_data_file))
   } else {
@@ -52,6 +53,7 @@ if (length(args) == 0) {
   # Usual directory is rdatadir in emulator_build.R
   emu_file <- "./data-raw/GIS_ALL_CISM_pow_exp_01_EMULATOR.RData"
 
+  # Added check for file found
   if (file.exists(emu_file)) {
     print(paste("Found emulator data file:",emu_file))
   } else {
