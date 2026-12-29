@@ -160,6 +160,9 @@ write_rdata <- TRUE # xxx probably obsolete now just saving few objects
 # Baseline is hard-coded
 baseyear <- 2005
 
+# Apply cap to regional projections?
+do_glacier_cap <- FALSE
+
 cat("Running...\n")
 
 # Log file from emulator_build.R is same name but _build.txt
@@ -194,6 +197,8 @@ q_list <- c( 0.50, 0.05, 0.95, 0.17, 0.83, 0.25, 0.75 )
 prior_choices <- "ensemble"
 stopifnot(prior_choices %in% c("uniform", "custom", "ensemble"))
 cat("Prior choices:", prior_choices,"\n",  file = logfile_results, append = TRUE)
+
+cat("Apply glacier cap:", do_glacier_cap,"\n",  file = logfile_results, append = TRUE)
 
 #' # Set model discrepancy
 # Model error -----------------------------------------------------------------------
@@ -445,19 +450,24 @@ for (scen in scenario_list) {
 
 }
 
-#' ## Cap glacier mean prior projections
-for (scen in scenario_list) {
-  if (i_s == "GLA" &&
-      max( myem[[scen]]$mean ) > glacier_cap ) {
-    cat( sprintf("\nCapping %s mean %s projections at %.3f cm SLE\n",
-                 reg, scen, glacier_cap), file = logfile_results, append = TRUE)
-    cat( sprintf("Initial range: %.3f - %.3f cm SLE\n", min( myem[[scen]]$mean ),
-                 max( myem[[scen]]$mean )), file = logfile_results, append = TRUE)
+# Glacier cap ------------------------------------------------------------------
 
-    myem[[scen]]$mean <- emulandice2::weight_glacier_cap( myem[[scen]]$mean )
+if (do_glacier_cap) {
 
-    cat( sprintf("Final range: %.3f - %.3f cm SLE\n", min( myem[[scen]]$mean ),
-                 max( myem[[scen]]$mean)), file = logfile_results, append = TRUE)
+  #' ## Cap glacier mean prior projections
+  for (scen in scenario_list) {
+    if (i_s == "GLA" && do_glacier_cap &&
+        max( myem[[scen]]$mean ) > glacier_cap ) {
+      cat( sprintf("\nCapping %s mean %s projections at %.3f cm SLE\n",
+                   reg, scen, glacier_cap), file = logfile_results, append = TRUE)
+      cat( sprintf("Initial range: %.3f - %.3f cm SLE\n", min( myem[[scen]]$mean ),
+                   max( myem[[scen]]$mean )), file = logfile_results, append = TRUE)
+
+      myem[[scen]]$mean <- emulandice2::weight_glacier_cap( myem[[scen]]$mean )
+
+      cat( sprintf("Final range: %.3f - %.3f cm SLE\n", min( myem[[scen]]$mean ),
+                   max( myem[[scen]]$mean)), file = logfile_results, append = TRUE)
+    }
   }
 }
 
@@ -471,7 +481,7 @@ for (scen in scenario_list) {
   projections[[scen]] <- emulandice2::emulator_uncertainty(myem[[scen]])
 
   #' ## Cap glacier final prior projections
-  if (i_s == "GLA" &&
+  if (i_s == "GLA" && do_glacier_cap &&
       max( projections[[ scen ]] ) > glacier_cap ) {
     cat(sprintf("\nCapping %s final %s projections at %.3f cm SLE\n", reg, scen,
                 glacier_cap), file = logfile_results, append = TRUE)
@@ -518,7 +528,7 @@ for (scen in scenario_list) {
 
 #' ## Cap glacier mean posterior projections
 for (scen in scenario_list) {
-  if (i_s == "GLA" &&
+  if (i_s == "GLA" && do_glacier_cap &&
       max( myem_post[[scen]]$mean ) > glacier_cap ) {
     cat( sprintf("\nCapping %s mean %s projections at %.3f cm SLE\n",
                  reg, scen, glacier_cap), file = logfile_results, append = TRUE)
@@ -543,7 +553,7 @@ for (scen in scenario_list) {
   proj_post[[scen]] <- emulandice2::emulator_uncertainty(myem_post[[scen]])
 
   #' ## Cap glacier final posterior projections
-  if (i_s == "GLA" &&
+  if (i_s == "GLA" && do_glacier_cap &&
       max( proj_post[[ scen ]] ) > glacier_cap ) {
     cat(sprintf("\nCapping %s final %s projections at %.3f cm SLE\n", reg, scen,
                 glacier_cap), file = logfile_results, append = TRUE)
@@ -749,7 +759,7 @@ if (write_rdata) {
                         "total_err", "cal_start", "cal_end",
                         "sle_lim", "ice_name", "scen_name", # plotting
                         "AR6_rgb", "AR6_rgb_med", "AR6_rgb_light" )
-  if (i_s == "GLA") to_save_results <- c( to_save_results,"glacier_cap")
+  if (i_s == "GLA") to_save_results <- c( to_save_results, "glacier_cap", "do_glacier_cap")
 
   save(list = to_save_results, file = paste0(outdir_facts, out_name, "_RESULTS.RData"))
   #save.image( paste0(outdir_facts, out_name, "_RESULTS.RData") )
