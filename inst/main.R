@@ -387,11 +387,6 @@ if (prior_choices == "ensemble") {
 
 } else {
 
-  # Sample ice model inputs independently otherwise
-#  design_inputs_post <- apply(design_fixed[["mean_temp"]][ , -c(1:length(temps_list))], 2, function(x) {
-#    sample(x, N_temp, replace = TRUE, prob = proj_weights[["mean_temp"]])
-#  })
-
   # Sample from ice model posteriors (which were estimated with fixed temp)
   # Get ice model priors first
   design_ice <- design_fixed[["mean_temp"]][ , -c(1:length(temps_list)), drop = FALSE]

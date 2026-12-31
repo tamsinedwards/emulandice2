@@ -102,13 +102,24 @@ echo "Output dir:" $outdir
 # REGION LOOP
 ########################################
 
-# Run all regions:
-for region in $(seq -f "%02g" 1 19)
+# Use scree YAML for most regions
+# Selected regions (must zero-pad to 2 digits, e.g. 01):
+#my_list=(03 19) # very big regions: > 6 cm SLE
+#my_list=(01 03 04 05 07 09 17 19) # largest regions: >= 1 cm SLE
 
-# Or replace with list of selected regions (must zero-pad to 2 digits, e.g. 01):
-# my_list=(01 03 19)
-#for region in "${my_list[@]}"
+# Use scree_low YAML for these regions
+skip_list=(11 18)
+#my_list=(11 18)
+
+# Region loop:
+for region in $(seq -f "%02g" 1 19) # all regions
+#for region in "${my_list[@]}" # list
   do
+
+  # Skip skip list
+  #if [[ ${skip_list[@]} =~ $region  ]]; then
+  #continue
+  #fi
 
   echo
   echo "region RGI: $region"
@@ -163,7 +174,7 @@ for region in $(seq -f "%02g" 1 19)
       echo "Scenario:" $ssp
 
       # RUN EMULANDICE2 PREDICT SSP
-    ./emulandice_steer.sh GLA RGI"$region" ./data-raw/"$build_file" "$gsat_dir"/"$gsat_file" $ssp ./out/GLA_RGI"$region"_"$final_year"_"$ssp"/ $seed GLA_RGI"$region"_"$final_year"_"$ssp"
+      ./emulandice_steer.sh GLA RGI"$region" ./data-raw/"$build_file" "$gsat_dir"/"$gsat_file" $ssp ./out/GLA_RGI"$region"_"$final_year"_"$ssp"/ $seed GLA_RGI"$region"_"$final_year"_"$ssp"
 
     done
   fi
