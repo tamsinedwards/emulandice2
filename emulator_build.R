@@ -2515,7 +2515,7 @@ for (scen in scenario_list) {
 
 # save.image(file="~/PROTECT/emulandice2/unif_temps.RData")
 
-# Sample emu uncertainty ----------------------------------------------------------------------
+# Sample emu uncertainty
 projections <- list()
 
 # Want to see unif_temps final projections (samples with uncertainty) for validation
@@ -2523,6 +2523,15 @@ for (scen in scenario_list) {
   projections[[scen]] <- emulandice2::emulator_uncertainty(myem[[scen]])
 }
 
+# Design: ensemble ----------------------------------------------------------------------
+
+# Predict for ensemble design:
+# Note this is whole ensemble; validation plots show left-out only
+cat("\nPredict for ensemble designs:\n", file = logfile_build, append = TRUE)
+
+# Predict for all scenarios at once, then select SSPs + RCPs when plotting
+myem_ens <- emulandice2::emulator_predict( ice_design_scaled, forcing_prior = "mean" )
+proj_ens <- emulandice2::emulator_uncertainty(myem_ens)
 
 
 # Plot: SA -----------------------------------------------------
@@ -2548,6 +2557,27 @@ if (plot_level > 0) {
     emulandice2::plot_scatter("posterior", "unif_temps", plot_level)
     dev.off()
   }
+
+  # Ensemble design: without and with emulator uncertainty
+  if (plot_level >= 1) {
+
+    pdf( file = paste0( plotdir, out_name, "_ensemble_mean.pdf"),
+         width = 9, height = 5)
+    emulandice2::plot_scatter("prior", "ensemble", plot_level)
+    dev.off()
+
+    pdf( file = paste0( plotdir, out_name, "_ensemble_final.pdf"),
+         width = 9, height = 5)
+    emulandice2::plot_scatter("posterior", "ensemble", plot_level)
+    dev.off()
+
+    pdf( file = paste0( plotdir, out_name, "_ensemble_boxplot.pdf"),
+         width = 9, height = 7)
+    emulandice2::plot_ensemble_box(validation_years)
+    dev.off()
+
+  }
+
 
 }
 

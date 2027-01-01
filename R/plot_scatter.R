@@ -16,12 +16,12 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
   # Designs: simulations, SA and prediction
   # Design unif_temps is used by emulator_build.R for emulator SA i.e. validation,
   # AR6_2LM is used by main.R for main predictions
-  stopifnot(design_name %in% c("none", "unif_temps", "AR6_2LM", "validation"))
+  stopifnot(design_name %in% c("none", "unif_temps", "AR6_2LM", "validation", "ensemble"))
 
   # Data: simulations (design = "none"),
   # uncalibrated emulator ("unif_temps" or "AR6_2LM"), or Bayesian calibrated emulator ("AR6_2LM")
   if (design_name == "none") stopifnot(data_type == "sims")
-  if (design_name %in% c("unif_temps", "AR6_2LM")) stopifnot(data_type %in% c("prior", "posterior"))
+  if (design_name %in% c("unif_temps", "AR6_2LM", "ensemble")) stopifnot(data_type %in% c("prior", "posterior"))
 
   # Add test dataset validation option
   if (design_name == "validation") stopifnot(data_type == "tvt")
@@ -78,10 +78,15 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
 
         if (data_type %in% c("prior", "tvt")) {
 
-          # Emulator prediction design to plot: prior or test data design used in validation
+          # Emulator prediction design to plot
           if (data_type == "prior") {
-            emu_mean <- myem[[scen]]$mean
-            emu_sd <- myem[[scen]]$sd
+            if (design_name == "ensemble") {
+              emu_mean <- myem_ens$mean[ ice_data$scenario %in% match, , drop = FALSE]
+              emu_sd <- myem_ens$sd[ ice_data$scenario %in% match, , drop = FALSE]
+            } else {
+              emu_mean <- myem[[scen]]$mean
+              emu_sd <- myem[[scen]]$sd
+            }
           }
           if (data_type == "tvt") {
 
@@ -156,7 +161,13 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
       # Posterior
       if (data_type == "posterior") {
 
-        stopifnot( design_name %in% c("unif_temps","AR6_2LM") ) # not sims as would duplicate above
+        stopifnot( design_name %in% c("unif_temps","AR6_2LM", "ensemble") ) # not sims as would duplicate above
+
+        if (design_name == "ensemble") {
+          proj_plot <- proj_ens[ice_data$scenario %in% match, , drop = FALSE]
+        } else {
+          proj_plot <- projections[[scen]]
+        }
 
         plot(1:3, 1:3, type = "n",
              main = paste0( ice_name, " ", yy, " vs ", cal_end,": ", scen_name[[scen]], " final"),
@@ -179,8 +190,8 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
                 col = grey(0.2,0.03), border = "black", lwd = 0.5, lty = 3)
         }
         # EMULATED
-        points(projections[[scen]][ , paste0("y",cal_end) ],
-               projections[[scen]][ , paste0("y",yy) ], pch = 16, cex = 0.5,
+        points(proj_plot[ , paste0("y",cal_end) ],
+               proj_plot[ , paste0("y",yy) ], pch = 16, cex = 0.5,
                col = AR6_rgb_light[[scen]], bg = AR6_rgb_light[[scen]])
 
         yleg <- sle_lim[[yy]][1] + 0.87*(sle_lim[[yy]][2] - sle_lim[[yy]][1])
@@ -190,16 +201,6 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
 
         # SIMULATIONS
         yleg <- sle_lim[[yy]][1] + 0.92*(sle_lim[[yy]][2] - sle_lim[[yy]][1])
-
-        # Get simulations for this scenario
-        #        plot_data <- ice_data[ ice_data$scenario == scen, ]
-
-        # Add nearest RCPs
-        # TODO: add RCP names to legend
-        #        if (scen == "SSP126") plot_data <- ice_data[ ice_data$scenario %in% c("RCP26", "SSP126"), ]
-        #        if (scen == "SSP245") plot_data <- ice_data[ ice_data$scenario %in% c("RCP45", "SSP245"), ]
-        #        if (scen == "SSP534-over") plot_data <- ice_data[ ice_data$scenario %in%  c("SSP534-over", "SSP534-over-recon"), ]
-        #        if (scen == "SSP585") plot_data <- ice_data[ ice_data$scenario %in% c("RCP85", "SSP585"), ]
 
         # Get comparison simulations for this scenario
         # (No tvt option for this plot)
@@ -240,11 +241,18 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
           # SLE vs GSAT: mean ------------------------------------------------------------
           if (data_type %in% c("prior", "tvt")) {
 
-            # Emulator prediction design to plot: prior or test data design used in validation
+            # Emulator prediction design to plot
+            # gg is GSAT timeslice value
             if (data_type == "prior") {
-              emu_mean <- myem[[scen]]$mean
-              emu_sd <- myem[[scen]]$sd
-              emu_gg <- design_pred[[scen]][ , gg, drop = FALSE]
+              if (design_name == "ensemble") {
+                emu_mean <- myem_ens$mean[ ice_data$scenario %in% match, , drop = FALSE]
+                emu_sd <- myem_ens$sd[ ice_data$scenario %in% match, , drop = FALSE]
+                emu_gg <- ice_design[ ice_data$scenario %in% match, gg, drop = FALSE]
+              } else {
+                emu_mean <- myem[[scen]]$mean
+                emu_sd <- myem[[scen]]$sd
+                emu_gg <- design_pred[[scen]][ , gg, drop = FALSE]
+              }
             }
             if (data_type == "tvt") {
 
@@ -253,7 +261,7 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
 
               # Get emulator predictions for these simulations
               emu_mean <- emu_test$mean[ii, , drop = FALSE]
-              emu_sd   <- emu_test$sd[ii, , drop = FALSE]
+              emu_sd <- emu_test$sd[ii, , drop = FALSE]
               emu_gg <- ice_design[test_set[ii], gg, drop = FALSE]
             }
 
@@ -308,7 +316,15 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
           # Full projections
           if (data_type == "posterior") {
 
-            plot( design_pred[[scen]][,gg], projections[[scen]][,paste0("y",yy)],
+            if (design_name == "ensemble") {
+              proj_plot <- proj_ens[ice_data$scenario %in% match, , drop = FALSE]
+              emu_gg <- ice_design[ ice_data$scenario %in% match, gg, drop = FALSE]
+            } else {
+              proj_plot <- projections[[scen]]
+              emu_gg <- design_pred[[scen]][ , gg, drop = FALSE]
+            }
+
+            plot( emu_gg, proj_plot[,paste0("y",yy)],
                   pch = 16, col = AR6_rgb_light[[scen]], cex = 0.7,
                   main = paste( "Final projections at",yy,"for", scen_name[[scen]] ),
                   xlab = GSAT_lab[[gg]],
@@ -319,24 +335,24 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
             if (yy == cal_end) {
               abline( h = obs_change,
                       col = grey(0.2, 0.4), lwd = 1.6)
-              rect( min(design_pred[[scen]][,gg]),
+              rect( min(emu_gg),
                     obs_change - 3 * obs_err,
-                    max(design_pred[[scen]][,gg]),
+                    max(emu_gg),
                     obs_change + 3 * obs_err,
                     col = grey(0.2,0.04), border = "black", lwd = 0.5, lty = 5)
               if (plot_level >= 4) {
-                rect( min(design_pred[[scen]][,gg]), obs_change - 3 * tot_err,
-                      max(design_pred[[scen]][,gg]), obs_change + 3 * tot_err,
+                rect( min(emu_gg), obs_change - 3 * tot_err,
+                      max(emu_gg), obs_change + 3 * tot_err,
                       col = grey(0.2,0.03), border = "black", lwd = 0.5, lty = 3)
               }
             }
 
-            # TODO: add RCPs! and add names to legend
+            # TODO: add RCP names to legend
             if (length(temps_list) == 1) {
-              points( temps[ice_data$scenario == scen], ice_data[ ice_data$scenario == scen, paste0("y", yy) ],
-                      pch = 16, cex = 0.7) # col = AR6_rgb[[scen]],
-            } else points( temps[ice_data$scenario == scen, gg], ice_data[ ice_data$scenario == scen, paste0("y", yy) ],
-                           pch = 16, cex = 0.7) # col = AR6_rgb[[scen]],
+              points( temps[ice_data$scenario %in% match], ice_data[ ice_data$scenario %in% match, paste0("y", yy) ],
+                      pch = 16, cex = 0.7)
+            } else points( temps[ice_data$scenario %in% match, gg], ice_data[ ice_data$scenario %in% match, paste0("y", yy) ],
+                           pch = 16, cex = 0.7)
 
           } # if posterior
 
@@ -347,9 +363,15 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
 
           # Emulator prediction design to plot: prior or test data design used in validation
           if (data_type == "prior") {
-            emu_mean <- myem[[scen]]$mean
-            emu_sd <- myem[[scen]]$sd
-            emu_pp <- design_pred[[scen]]
+            if (design_name == "ensemble") {
+              emu_mean <- myem_ens$mean[ ice_data$scenario %in% match, , drop = FALSE]
+              emu_sd <- myem_ens$sd[ ice_data$scenario %in% match, , drop = FALSE]
+              emu_pp <- ice_design[ ice_data$scenario %in% match, , drop = FALSE]
+            } else {
+              emu_mean <- myem[[scen]]$mean
+              emu_sd <- myem[[scen]]$sd
+              emu_pp <- design_pred[[scen]]
+            }
           }
           if (data_type == "tvt") {
 
@@ -419,31 +441,39 @@ plot_scatter <- function(data_type, design_name, plot_level = 0, plot_obs = TRUE
         # SLE vs ice inputs: final ------------------------------------------------------------
         if (data_type == "posterior") {
 
+          if (design_name == "ensemble") {
+            proj_plot <- proj_ens[ ice_data$scenario %in% match, , drop = FALSE]
+            emu_pp <- ice_design[ ice_data$scenario %in% match, , drop = FALSE]
+          } else {
+            proj_plot <- projections[[scen]]
+            emu_pp <- design_pred[[scen]]
+          }
+
           for (pp in ice_all_list) {
 
             # SAME AGAIN BUT FINAL PROJECTIONS
 
-            plot( design_pred[[scen]][,pp], projections[[scen]][,paste0("y",yy)],
+            plot( emu_pp[,pp], proj_plot[,paste0("y",yy)],
                   pch = 16, cex = 0.7, col = AR6_rgb_light[[scen]],
                   main = paste("Final projections at",yy,"for", scen_name[[scen]]),
                   ylab = paste("Sea level contribution at",yy,"(cm SLE)"),
                   xlab = pp, ylim = sle_lim[[yy]] )
             abline( h = 0 )
 
-            # TODO: add RCPs! and add names to legend
-            points( unlist(ice_design[,pp])[ice_data$scenario == scen], ice_data[ ice_data$scenario == scen, paste0("y", yy) ],
-                    pch = 16, cex = 0.7 ) # col = AR6_rgb[[scen]],
+            # TODO: add RCP names to legend
+            points( ice_design[ice_data$scenario %in% match, pp], ice_data[ ice_data$scenario %in% match, paste0("y", yy) ],
+                    pch = 16, cex = 0.7 )
 
             # ADD OBSERVATIONS
             if (yy == cal_end) {
               abline( h = obs_change,
                       col = grey(0.2, 0.4), lwd = 1.6)
-              rect( min(design_pred[[scen]][,pp]), obs_change - 3 * obs_err,
-                    max(design_pred[[scen]][,pp]), obs_change + 3 * obs_err,
+              rect( min(emu_pp[ ,pp]), obs_change - 3 * obs_err,
+                    max(emu_pp[ ,pp]), obs_change + 3 * obs_err,
                     col = grey(0.2,0.04), border = "black", lwd = 0.5, lty = 5)
               if (plot_level >= 4) {
-                rect( min(design_pred[[scen]][,pp]), obs_change - 3 * tot_err,
-                      max(design_pred[[scen]][,pp]), obs_change + 3 * tot_err,
+                rect( min(emu_pp[ ,pp]), obs_change - 3 * tot_err,
+                      max(emu_pp[ ,pp]), obs_change + 3 * tot_err,
                       col = grey(0.2,0.03), border = "black", lwd = 0.5, lty = 3)
               }
             }
