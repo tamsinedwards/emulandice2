@@ -10,12 +10,14 @@ calc_temps_gcms(climate_dataset, mean_impute = FALSE)
 \item{climate_dataset}{Climate data matrix object}
 
 \item{mean_impute}{TRUE/FALSE to calculate ensemble mean of SSP to use as
-forcings for simulations extended with impute_sims = "extend" (xxx check this)}
+forcings for simulations extended with impute_sims = "extend"}
 }
 \value{
-`calc_temps_gcms()` returns requested temperature change(s) for all
-simulations in climate forcing file.
+`calc_temps_gcms()` returns requested temperature change(s)
+or SVD scores for all simulations in climate forcing file.
 }
 \description{
-Calculate climate change metric(s) for emulator input from GCM forcings
+Calculate climate change metric(s) for emulator input from GCM forcings:
+either mean(s) of time periods or scores from projecting onto SVD basis
+both with respect to a baseline period
 }

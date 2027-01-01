@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_region_fracs.R
 \name{calc_region_fracs}
 \alias{calc_region_fracs}
-\title{Calculate ice sheet regional SLE fractions}
+\title{Calculate ice sheet regional SLE fractions and (optionally) plot histograms}
 \usage{
 calc_region_fracs()
 }

@@ -2,13 +2,22 @@
 % Please edit documentation in R/load_design_to_pred.R
 \name{load_design_to_pred}
 \alias{load_design_to_pred}
-\title{load_design_to_pred: construct design for emulator projections}
+\title{load_design_to_pred: construct design for emulator predictions}
 \usage{
 load_design_to_pred(design_name, N_samp = NA)
 }
 \arguments{
-\item{design_name}{Requested design: SSPs, uniform temperatures over original
-ensemble ranges, or main effects.}
+\item{design_name}{Requested design. One of:
+
+Sensitivity analysis (called by emulator_build.R)
+- main effects (MEFFs), i.e. one-at-a-time design (GSAT uses FaIR trajectories)
+- uniform temperatures over original ensemble ranges
+
+Prediction (called by main.R):
+- fixed temperatures for calibrating ice parameters before final projections
+- "AR6 prior": shorthand for final priors used in main sea level projections
+
+TODO: rename AR6_prior, e.g. to pred_priors}
 
 \item{N_samp}{# Number of bins per axis for continuous parameters
 
@@ -20,5 +29,5 @@ For AR6_2LM sample size is set by number of FaIR samples}
 member (SSP, or input for main effects).
 }
 \description{
-Construct requested design for emulator projections by sampling inputs.
+Construct requested design for emulator predictions by sampling inputs.
 }
