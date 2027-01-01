@@ -168,10 +168,10 @@ load_design_to_pred <- function(design_name, N_samp = NA) {
     if (i_s == "GLA" && "OGGM" %in% model_list ) {
 
       # Halve the max; should always be in list
-      if ("resolution" %in% prec_corr_factor) prior_range[["prec_corr_factor"]][2] <- prior_range[["prec_corr_factor"]][2] / 2.0
+      if ("prec_corr_factor" %in% ice_all_list) prior_range[["prec_corr_factor"]][2] <- prior_range[["prec_corr_factor"]][2] / 2.0
 
       # Halve the range, centred
-      if ("resolution" %in% temp_bias) {
+      if ("temp_bias" %in% ice_all_list) {
         tb_range <- prior_range[["temp_bias"]][2] - prior_range[["temp_bias"]][1]
         prior_range[["temp_bias"]][1] <- prior_range[["temp_bias"]][1] + 0.25*tb_range
         prior_range[["temp_bias"]][2] <- prior_range[["temp_bias"]][2] - 0.25*tb_range
