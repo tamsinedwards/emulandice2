@@ -129,7 +129,7 @@ check_design <- function(designX) {
   if (include_factors) {
 
     cat("\nChecking for rare non-reference levels of factor inputs...\n\n", file = emu_log_file, append = TRUE)
-    designX_fac <- designX[ , colnames(designX) %in% ice_dummy_list ]
+    designX_fac <- designX[ , colnames(designX) %in% ice_dummy_list, drop = FALSE ]
 
     # Fraction that are the named level
     test_frac <- apply(designX_fac, 2, function(z) mean(z))
